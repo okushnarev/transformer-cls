@@ -7,15 +7,25 @@ import yaml
 from torch import nn
 
 
-def load_model(exp_dir: Path, ckpt_type: Literal['best', 'last'] = 'best') -> nn.Module:
+def load_model[T: Any](
+        exp_dir: Path,
+        ckpt_type: Literal['best', 'last'] = 'best',
+        model_class: type[T] | None = None,
+        *,
+        load_kwargs: dict[str, Any] = {}
+) -> T:
     """Loads model from experiment dir with auto class discovery by config file parsing"""
     with open(exp_dir / 'config.yaml', 'r') as f:
         config = yaml.safe_load(f)
 
-    model_class_name = config['model']['class_path']
-    model_class = pydoc.locate(model_class_name)
+    if model_class is None:
+        # Auto class discovery
+        model_class_name = config['model']['class_path']
+        model_class = pydoc.locate(model_class_name)
+
     model = model_class.load_from_checkpoint(
         exp_dir / f'checkpoints/{ckpt_type}.ckpt',
+        **load_kwargs
     )
     return model
 
