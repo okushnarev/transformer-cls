@@ -946,6 +946,7 @@ class LitPrototypicalTransformerSurfUpdGRU(LitMixedLossModel):
     def forward(self, *args: Any, **kwargs: Any) -> Any:
         return self.model(*args, **kwargs)
 
+
 class PrototypicalTransformerSurfUpdateOneGRU(PrototypicalTransformerSurfUpdates):
     def __init__(
             self,
@@ -1094,6 +1095,7 @@ class PrototypicalTransformerSurfUpdateOneGRU(PrototypicalTransformerSurfUpdates
             prototypes=prep_out,
         )
 
+
 class LitPrototypicalTransformerSurfUpdOneGRU(LitMixedLossModel):
     def __init__(
             self,
@@ -1152,36 +1154,3 @@ class LitPrototypicalTransformerSurfUpdOneGRU(LitMixedLossModel):
 
     def forward(self, *args: Any, **kwargs: Any) -> Any:
         return self.model(*args, **kwargs)
-
-
-if __name__ == '__main__':
-    in_dim = 10
-    n_classes = 4
-    d_model = 8
-    model = PrototypicalTransformerSurfUpdateOneGRU(
-        input_dim=in_dim,
-        output_dim=10,
-        in_mlp_hidden_dims=[],
-        out_mlp_hidden_dims=[],
-        n_pred_steps=1,
-        n_classes=n_classes,
-        temperature=0.1,
-        d_model=d_model,
-        n_head=1,
-        num_layers=1,
-        dim_feedforward=16,
-        activation='gelu',
-        layer_norm_eps=1e-6,
-        dropout=0.1,
-        decoder_causal=False,
-    )
-    model.update_prototypes = True
-    model.eval()
-
-    seq_len = 20
-    consec_step = 10
-    for _ in range(3):
-        with torch.no_grad():
-            in_data = torch.randn(150, consec_step, seq_len, in_dim)
-            out = model(in_data)
-        print(model.prototypes)
